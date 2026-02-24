@@ -54,6 +54,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['upload']) || isset($
         // SOLO Monto y Meses
         $campos_requeridos = array_merge($campos_requeridos, ['deposito_monto', 'deposito_meses']);
 
+    } elseif ($tipo_documento === 'Vo. Bo. de Protección Civil') {
+
+        // Vigencia y comentario obligatorios
+        $campos_requeridos = array_merge($campos_requeridos, ['fecha_inicio', 'fecha_fin', 'comentario']);
+
     } else {
 
         // Otros tipos requieren fechas
@@ -86,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['upload']) || isset($
     $fecha_fin = isset($_POST['fecha_fin']) ? trim($_POST['fecha_fin']) : '';
 
     // Validación fechas en tipos que la necesitan
-    if (in_array($tipo_documento, ['Contrato', 'Contrato de distribucion', 'Uso de suelo', 'Licencia de funcionamiento', 'Predial'])) {
+    if (in_array($tipo_documento, ['Contrato', 'Contrato de distribucion', 'Uso de suelo', 'Licencia de funcionamiento', 'Predial', 'Vo. Bo. de Protección Civil'])) {
 
         if (empty($fecha_inicio) || empty($fecha_fin)) {
             $mensaje = "Error: Las fechas son obligatorias";
