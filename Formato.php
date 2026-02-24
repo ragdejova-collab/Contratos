@@ -500,6 +500,7 @@ $fecha_actual = date('Y-m-d');
                                 <option value="Deposito en garantia">Depósito en garantía</option>
 								<!-- NUEVO -->
                                 <option value="Permiso de publicidad">Permiso de publicidad</option>
+                                <option value="Vo. Bo. de Protección Civil">Vo. Bo. de Protección Civil</option>
                             </select>
                         </div>
 
@@ -620,7 +621,7 @@ $fecha_actual = date('Y-m-d');
                         <!-- Comentarios (opcional) --> 
                         <!-- <-- Este es el único textarea de comentarios: se mantiene como 'comentario' --> 
                         <div class="form-group">
-                            <label for="comentario">Comentarios (opcional):</label>
+                            <label for="comentario" id="comentario-label">Comentarios <span id="comentario-required-text">(opcional)</span>:</label>
                             <textarea class="form-control" id="comentario" name="comentario" 
                                       rows="4" placeholder="Ingrese comentarios adicionales sobre el contrato..."></textarea>
                             <small class="help-block">Este campo es opcional. Puede agregar notas, observaciones o detalles adicionales.</small>
@@ -697,6 +698,8 @@ $fecha_actual = date('Y-m-d');
             // Resetear requerido en campos de depósito tipo
             document.getElementById('deposito_meses').removeAttribute('required');
             document.getElementById('deposito_monto').removeAttribute('required');
+            document.getElementById('comentario').removeAttribute('required');
+            document.getElementById('comentario-required-text').textContent = '(opcional)';
 
             // Si es "Deposito en garantia", mostrar SOLO los 2 inputs de depósito (ocultar todo lo demás)
             if (tipoDocumento === 'Deposito en garantia') {
@@ -784,6 +787,21 @@ $fecha_actual = date('Y-m-d');
                 document.getElementById('deposito_meses').removeAttribute('required');
                 document.getElementById('deposito_monto').removeAttribute('required');
 
+            } else if (tipoDocumento === 'Vo. Bo. de Protección Civil') {
+                document.getElementById('fecha_inicio').setAttribute('required', 'required');
+                document.getElementById('fecha_fin').setAttribute('required', 'required');
+                document.getElementById('comentario').setAttribute('required', 'required');
+                document.getElementById('comentario-required-text').textContent = '(requerido)';
+                document.getElementById('vigencia-group').classList.add('visible');
+
+                document.querySelectorAll('input[name="arrendamiento"]').forEach(el => el.removeAttribute('required'));
+                document.querySelectorAll('input[name="persona"]').forEach(el => el.removeAttribute('required'));
+                document.querySelectorAll('input[name="deposito_garantia"]').forEach(el => el.removeAttribute('required'));
+                document.querySelectorAll('input[name="adendum"]').forEach(el => el.removeAttribute('required'));
+                document.querySelectorAll('input[name="facturable"]').forEach(el => el.removeAttribute('required'));
+                document.getElementById('incremento').removeAttribute('required');
+                document.getElementById('deposito_meses').removeAttribute('required');
+                document.getElementById('deposito_monto').removeAttribute('required');
             } else {
                 // Otros tipos (Uso de suelo, Licencia, Predial): requieren vigencia pero no campos adicionales
                 document.querySelectorAll('input[name="arrendamiento"]').forEach(el => el.removeAttribute('required'));
@@ -921,6 +939,29 @@ $fecha_actual = date('Y-m-d');
 			
 			
 			
+
+            if (tipoDocumento === 'Vo. Bo. de Protección Civil') {
+                const comentario = document.getElementById('comentario').value.trim();
+
+                if (!fechaInicio || !fechaFin) {
+                    e.preventDefault();
+                    alert('⚠️ Por favor, completa las fechas de vigencia.');
+                    return false;
+                }
+
+                if (!comentario) {
+                    e.preventDefault();
+                    alert('⚠️ Para Vo. Bo. de Protección Civil, el campo Comentarios es obligatorio.');
+                    return false;
+                }
+
+                if (!validarFechas()) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                return true;
+            }
 
             // Si es Deposito en garantia, validar solo los 2 campos nuevos
             if (tipoDocumento === 'Deposito en garantia') {
